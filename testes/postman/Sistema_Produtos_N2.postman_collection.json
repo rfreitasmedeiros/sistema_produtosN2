@@ -1,0 +1,1962 @@
+{
+  "info": {
+    "name": "Sistema de Produtos N2 - API",
+    "description": "Testes da API do Sistema de Produtos (N2). Rode com o Collection Runner, na ordem. O Postman guarda o cookie de sessão automaticamente. Ajuste a variável baseUrl se a pasta do projeto tiver outro nome.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 - Usuários e autenticação",
+      "description": "Cadastro (com transação: usuário + categoria 'Geral') e login por sessão.",
+      "item": [
+        {
+          "name": "Cadastrar usuário (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"email\", \"teste_\" + Date.now() + \"@exemplo.com\");",
+                  "pm.collectionVariables.set(\"email2\", \"outro_\" + Date.now() + \"@exemplo.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"Senha não volta na resposta\", function () { pm.expect(pm.response.json().dados).to.not.have.property(\"senha\"); });",
+                  "pm.test(\"Retornou o id do usuário\", function () { pm.expect(pm.response.json().dados.id).to.be.a(\"number\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarUsuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarUsuario"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar usuário com e-mail repetido (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarUsuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarUsuario"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar usuário com e-mail inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarUsuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarUsuario"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"isso-nao-e-email\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar usuário com senha curta (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarUsuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarUsuario"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"curta_{{$timestamp}}@exemplo.com\",\n  \"senha\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login com senha errada (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=autenticar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "autenticar"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"senha-errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login com e-mail inexistente (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=autenticar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "autenticar"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"naoexiste_{{$timestamp}}@exemplo.com\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login válido (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"Servidor enviou o cookie de sessão\", function () { pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=autenticar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "autenticar"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Usuário logado (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"E-mail da sessão confere\", function () { pm.expect(pm.response.json().dados.email).to.eql(pm.collectionVariables.get(\"email\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=usuarioLogado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "usuarioLogado"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Categorias (CRUD)",
+      "description": "",
+      "item": [
+        {
+          "name": "Cadastrar categoria (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"idCategoria\", pm.response.json().dados.id);",
+                  "pm.test(\"Categoria criada com o nome enviado\", function () { pm.expect(pm.response.json().dados.nome).to.eql(\"Bebidas\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarCategoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarCategoria"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Bebidas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar categoria repetida (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarCategoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarCategoria"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Bebidas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar categoria sem nome (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarCategoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarCategoria"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar categorias (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "const nomes = pm.response.json().dados.map(function (c) { return c.nome; });",
+                  "pm.test(\"Contém a categoria padrão Geral\", function () { pm.expect(nomes).to.include(\"Geral\"); });",
+                  "pm.test(\"Contém a categoria Bebidas\", function () { pm.expect(nomes).to.include(\"Bebidas\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=listarCategorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "listarCategorias"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar categoria por id (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=buscarCategoria&id={{idCategoria}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "buscarCategoria"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idCategoria}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar categoria inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=buscarCategoria&id=999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "buscarCategoria"
+                },
+                {
+                  "key": "id",
+                  "value": "999999"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar categoria (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"Nome atualizado\", function () { pm.expect(pm.response.json().dados.nome).to.eql(\"Bebidas geladas\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=atualizarCategoria&id={{idCategoria}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "atualizarCategoria"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idCategoria}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Bebidas geladas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Produtos (CRUD)",
+      "description": "",
+      "item": [
+        {
+          "name": "Cadastrar produto (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "const p = pm.response.json().dados;",
+                  "pm.collectionVariables.set(\"idProduto\", p.id);",
+                  "pm.test(\"Produto veio com a categoria (nome)\", function () { pm.expect(p.categoria.nome).to.eql(\"Bebidas geladas\"); });",
+                  "pm.test(\"Preço é número\", function () { pm.expect(p.preco).to.be.a(\"number\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarProduto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarProduto"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Refrigerante 2L\",\n  \"preco\": 8.5,\n  \"quantidade\": 20,\n  \"idCategoria\": {{idCategoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar produto sem nome (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarProduto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarProduto"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\",\n  \"preco\": 5,\n  \"quantidade\": 1,\n  \"idCategoria\": {{idCategoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar produto com preço negativo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarProduto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarProduto"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Produto X\",\n  \"preco\": -5,\n  \"quantidade\": 1,\n  \"idCategoria\": {{idCategoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar produto com quantidade decimal (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarProduto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarProduto"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Produto X\",\n  \"preco\": 5,\n  \"quantidade\": 1.5,\n  \"idCategoria\": {{idCategoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar produto com categoria inexistente (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarProduto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarProduto"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Produto X\",\n  \"preco\": 5,\n  \"quantidade\": 1,\n  \"idCategoria\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar produtos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"Lista contém o produto criado\", function () { pm.expect(pm.response.json().dados.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=listarProdutos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "listarProdutos"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar produtos pelo nome (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"Todos os resultados contêm Refri no nome\", function () { pm.response.json().dados.forEach(function (p) { pm.expect(p.nome).to.include(\"Refri\"); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=listarProdutos&nome=Refri",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "listarProdutos"
+                },
+                {
+                  "key": "nome",
+                  "value": "Refri"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtrar produtos por categoria (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"Todos são da categoria filtrada\", function () { pm.response.json().dados.forEach(function (p) { pm.expect(String(p.idCategoria)).to.eql(pm.collectionVariables.get(\"idCategoria\")); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=listarProdutos&idCategoria={{idCategoria}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "listarProdutos"
+                },
+                {
+                  "key": "idCategoria",
+                  "value": "{{idCategoria}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar produto por id (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=buscarProduto&id={{idProduto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "buscarProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idProduto}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar produto (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"Dados atualizados\", function () { const p = pm.response.json().dados; pm.expect(p.nome).to.eql(\"Refrigerante 2L Zero\"); pm.expect(p.quantidade).to.eql(15); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=atualizarProduto&id={{idProduto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "atualizarProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idProduto}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Refrigerante 2L Zero\",\n  \"preco\": 9.9,\n  \"quantidade\": 15,\n  \"idCategoria\": {{idCategoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Atualizar produto inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=atualizarProduto&id=999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "atualizarProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "999999"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Qualquer\",\n  \"preco\": 1,\n  \"quantidade\": 1,\n  \"idCategoria\": {{idCategoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - Regras de negócio e erros de requisição",
+      "description": "",
+      "item": [
+        {
+          "name": "Excluir categoria que possui produtos (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=excluirCategoria&id={{idCategoria}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "excluirCategoria"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idCategoria}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Método HTTP errado: GET em salvarProduto (405)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 405\", function () { pm.response.to.have.status(405); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarProduto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarProduto"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ação inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=acaoQueNaoExiste",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "acaoQueNaoExiste"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "JSON inválido no corpo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarProduto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarProduto"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": \"quebrado\", ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Id inválido na URL (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=buscarProduto&id=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "buscarProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Isolamento entre usuários",
+      "description": "Cada usuário só enxerga e altera os próprios dados.",
+      "item": [
+        {
+          "name": "Sair (usuário A) (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=sair",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "sair"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cadastrar usuário B (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=salvarUsuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "salvarUsuario"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email2}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login do usuário B (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=autenticar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "autenticar"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email2}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "B tenta ver produto do A (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=buscarProduto&id={{idProduto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "buscarProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idProduto}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "B tenta alterar produto do A (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=atualizarProduto&id={{idProduto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "atualizarProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idProduto}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Invasor\",\n  \"preco\": 1,\n  \"quantidade\": 1,\n  \"idCategoria\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "B tenta excluir produto do A (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=excluirProduto&id={{idProduto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "excluirProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idProduto}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "B lista produtos: não vê nada do A (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });",
+                  "pm.test(\"Lista do usuário B está vazia\", function () { pm.expect(pm.response.json().dados.length).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=listarProdutos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "listarProdutos"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sair (usuário B) (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=sair",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "sair"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - Exclusões e encerramento",
+      "description": "",
+      "item": [
+        {
+          "name": "Login do usuário A novamente (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}?acao=autenticar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "autenticar"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir produto (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=excluirProduto&id={{idProduto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "excluirProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idProduto}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Excluir produto já excluído (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=excluirProduto&id={{idProduto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "excluirProduto"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idProduto}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Excluir categoria agora vazia (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=excluirCategoria&id={{idCategoria}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "excluirCategoria"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idCategoria}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Excluir categoria já excluída (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=excluirCategoria&id={{idCategoria}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "excluirCategoria"
+                },
+                {
+                  "key": "id",
+                  "value": "{{idCategoria}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sair (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Campo sucesso = true\", function () { pm.expect(pm.response.json().sucesso).to.eql(true); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=sair",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "sair"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar produtos sem estar logado (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Campo sucesso = false\", function () { pm.expect(pm.response.json().sucesso).to.eql(false); });",
+                  "pm.test(\"Resposta em JSON com mensagem\", function () { pm.expect(pm.response.json().mensagem).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?acao=listarProdutos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "listarProdutos"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost/sistema_produtos_n2/controladores/rota.php"
+    },
+    {
+      "key": "senha",
+      "value": "senha123"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "email2",
+      "value": ""
+    },
+    {
+      "key": "idCategoria",
+      "value": ""
+    },
+    {
+      "key": "idProduto",
+      "value": ""
+    }
+  ]
+}
